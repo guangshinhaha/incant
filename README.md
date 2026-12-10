@@ -71,11 +71,43 @@ Five problems that are not textbook staples, with byte strings, 64-bit constants
 
 The one failure (`adler32` run 3) is a single wrong register in one instruction word: it encoded `sub x5, x1, x5` where it meant `sub x1, x1, x5`. The checker caught it on the first test case (a read from an unmapped address). The agent had noticed the slip after writing the file and reported it, but it never rewrote the file, and the one-shot rules say we score the file as written.
 
-### Repair loop
+## Benchmark 3: hard tier, three runs each
+
+Five specs picked to be harder: a stack-based expression evaluator, heapsort, edit distance (two input strings, a DP table on the stack), counting distinct values (scratch memory on the stack), and CRC-32. Same rules as before, three fresh agents per spec (`runs/hard/`).
+
+| Spec | Run 1 | Run 2 | Run 3 | After one repair round |
+|---|---|---|---|---|
+| `rpn_eval` | **REJECT** | ACCEPT | ACCEPT | all accepted |
+| `heap_sort` | ACCEPT | **REJECT** | **REJECT** | all accepted |
+| `edit_distance` | ACCEPT | ACCEPT | ACCEPT | all accepted |
+| `count_distinct` | ACCEPT | ACCEPT | ACCEPT | all accepted |
+| `crc32` | ACCEPT | ACCEPT | ACCEPT | all accepted |
+
+**12 of 15 passed first try. All 15 pass after one repair round.**
+
+The three failures were all bit-field encoding slips in an otherwise correct design. In every case the agent's intended assembly was right and one instruction word was wrong:
+
+- `heap_sort` run 2 and run 3: `lsr x, x1, #1` was encoded as a shift by 16 instead of 1. The heap was then built from the wrong starting index, so even `[1, 2]` came out as `[2, 1]`.
+- `rpn_eval` run 1: the stack-allocation word `sub sp, sp, #1024` was encoded as `#1, lsl #12` (4096), so the later `add sp` did not match and the stack frame was wrong. The first write landed in unmapped memory.
+
+For each repair the agent was resumed and told only the verdict, the number of failing cases and the first failing input. It was not told the cause. Each wrote a new file (`*_fix1.hex`) that the checker accepts on every case.
+
+Details worth knowing: two agents solved `count_distinct` with a simple O(n^2) scan instead of a hash table, which the spec allowed. Two repair agents read their own earlier output file once, and a few used python as a calculator to turn instruction words into bytes. That is within the rules, though not a measure of pure recall.
+
+### Repair loop (benchmark 2)
 
 The one rejected binary (`adler32` run 3) went through a repair round. The original agent was resumed and told only the checker's verdict: 403 of 405 cases failed, with the first failing input and the error (a read from an unmapped address). It was not told the cause or the right answer. It wrote a corrected file, `runs/multi/adler32_r3_fix1.hex`, which the checker **accepts on all 405 cases**. The fix was the single word `cb050021` (`sub x1, x1, x5`).
 
-With one repair round, the rate for this benchmark moves from 24 of 25 to 25 of 25. This is one failure and one repair, so it shows the loop works. It does not show how often it works.
+With one repair round, benchmark 2 moves from 14 of 15 to 15 of 15. This is one failure and one repair, so it shows the loop works. It does not show how often it works.
+
+## Totals
+
+| Benchmark | First attempt | After one repair round |
+|---|---|---|
+| 1: ten classic problems | 10 / 10 | 10 / 10 |
+| 2: five less familiar specs x3 | 14 / 15 | 15 / 15 |
+| 3: hard tier x3 | 12 / 15 | 15 / 15 |
+| **Total** | **36 / 40 (90%)** | **40 / 40** |
 
 ## Proofs (`prove.py`)
 
@@ -96,7 +128,7 @@ These cover the agents' own bytes in `runs/oneshot/`. Only a small instruction s
 ## What this does not show yet
 
 - These are textbook problems that models have seen many times, at small sizes. 10 of 10 does not mean 10 of 10 on novel or large programs. Harder, less familiar specs are the next test.
-- Three runs per harder spec is still a small sample. 24 of 25 is a rough rate, not a precise one.
+- Three runs per harder spec is still a small sample. 36 of 40 is a rough rate, not a precise one.
 - Testing is not proof. Thousands of passing cases make a bug unlikely, not impossible. `prove.py` covers the simplest programs only.
 - The agents were told not to use tools and made only one tool call each, but that is not enforced by anything except their instructions.
 - Only pure functions on ARM64 (Apple Silicon). No whole apps, no x86, no operating system calls.
