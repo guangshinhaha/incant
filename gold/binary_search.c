@@ -1,0 +1,1 @@
+unsigned long f(const unsigned long *xs, unsigned long n, unsigned long t){ unsigned long lo=0, hi=n; while(lo<hi){ unsigned long m=lo+(hi-lo)/2; if(xs[m]==t) return m; if(xs[m]<t) lo=m+1; else hi=m; } return ~0UL; }

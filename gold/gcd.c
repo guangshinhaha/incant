@@ -1,0 +1,1 @@
+unsigned long f(unsigned long a, unsigned long b){ while(b){ unsigned long t=a%b; a=b; b=t; } return a; }

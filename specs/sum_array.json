@@ -1,5 +1,0 @@
-{
-  "english": "Given a pointer to an array of 64-bit integers and its length, return their sum. Wrap around on overflow. Do not read outside the array. Do not write memory.",
-  "inputs": "array",
-  "reference": "sum(xs) & MASK"
-}

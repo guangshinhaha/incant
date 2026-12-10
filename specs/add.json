@@ -1,5 +1,0 @@
-{
-  "english": "Return the sum of two 64-bit integers. Wrap around on overflow.",
-  "args": 2,
-  "reference": "(a + b) & MASK"
-}
