@@ -21,6 +21,7 @@ MASK = (1 << 64) - 1
 CODE, CODE_SIZE = 0x10000, 0x10000
 STACK, STACK_SIZE = 0x400000, 0x10000
 ARR, ARR_SIZE = 0x800000, 0x10000
+ARR2 = 0x900000
 RET = 0xDEAD000          # unmapped: arriving here means the function returned
 CANARY = 0xAA
 ARGREGS = [UC_ARM64_REG_X0, UC_ARM64_REG_X1, UC_ARM64_REG_X2, UC_ARM64_REG_X3]
@@ -47,9 +48,16 @@ def run(code, spec, case):
         mu.mem_write(ARR, bytes([CANARY]) * ARR_SIZE)
         start = ARR + ARR_SIZE - len(data)
         mu.mem_write(start, data)
-        if spec.KIND in ("array",):
+        if spec.KIND in ("array", "array2"):
             mu.mem_protect(ARR, ARR_SIZE, UC_PROT_READ)
         args = [start, len(xs)] + extra
+        if spec.KIND == "array2":
+            ys = extra[0]; el = getattr(spec, "ELEM", 8)
+            d2 = b"".join(v.to_bytes(el, "little") for v in ys)
+            mu.mem_map(ARR2, ARR_SIZE); mu.mem_write(ARR2, bytes([CANARY]) * ARR_SIZE)
+            st2 = ARR2 + ARR_SIZE - len(d2); mu.mem_write(st2, d2)
+            mu.mem_protect(ARR2, ARR_SIZE, UC_PROT_READ)
+            args = [start, len(xs), st2, len(ys)]
     for r, v in zip(ARGREGS, args): mu.reg_write(r, v)
     try:
         mu.emu_start(CODE, RET, count=spec.MAX_INSNS)

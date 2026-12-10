@@ -1,0 +1,1 @@
+unsigned long f(const unsigned char *p, unsigned long n){ unsigned int c=0xFFFFFFFFu; for(unsigned long i=0;i<n;i++){ c^=p[i]; for(int k=0;k<8;k++) c = (c>>1) ^ (0xEDB88320u & -(c&1)); } return c^0xFFFFFFFFu; }

@@ -3,7 +3,7 @@
 cd "$(dirname "$0")"
 for c in *.c; do
   n=${c%.c}
-  clang -O2 -fno-stack-protector -fno-builtin -arch arm64 -c "$c" -o /tmp/gold_$n.o || exit 1
+  clang -O2 -fno-vectorize -fno-slp-vectorize -fno-unroll-loops -fno-stack-protector -fno-omit-frame-pointer -fno-builtin -arch arm64 -c "$c" -o /tmp/gold_$n.o || exit 1
   if otool -rv /tmp/gold_$n.o | grep -q "Relocation information (__TEXT,__text) [1-9]"; then echo "$n: has relocations, skipped"; continue; fi
   python3 - "$n" <<'PY'
 import subprocess, sys
