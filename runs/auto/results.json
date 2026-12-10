@@ -1,0 +1,419 @@
+{
+ "model": "sonnet",
+ "rounds": 3,
+ "results": [
+  {
+   "spec": "parse_decimal",
+   "trial": 1,
+   "first": {
+    "ok": true,
+    "n": 520,
+    "bad": 0,
+    "first": "",
+    "size": 72
+   },
+   "plain": null,
+   "disasm": null
+  },
+  {
+   "spec": "parse_decimal",
+   "trial": 2,
+   "first": {
+    "ok": true,
+    "n": 520,
+    "bad": 0,
+    "first": "",
+    "size": 72
+   },
+   "plain": null,
+   "disasm": null
+  },
+  {
+   "spec": "parse_decimal",
+   "trial": 3,
+   "first": {
+    "ok": true,
+    "n": 520,
+    "bad": 0,
+    "first": "",
+    "size": 72
+   },
+   "plain": null,
+   "disasm": null
+  },
+  {
+   "spec": "fnv1a64",
+   "trial": 1,
+   "first": {
+    "ok": true,
+    "n": 506,
+    "bad": 0,
+    "first": "",
+    "size": 56
+   },
+   "plain": null,
+   "disasm": null
+  },
+  {
+   "spec": "fnv1a64",
+   "trial": 2,
+   "first": {
+    "ok": true,
+    "n": 506,
+    "bad": 0,
+    "first": "",
+    "size": 56
+   },
+   "plain": null,
+   "disasm": null
+  },
+  {
+   "spec": "fnv1a64",
+   "trial": 3,
+   "first": {
+    "ok": true,
+    "n": 506,
+    "bad": 0,
+    "first": "",
+    "size": 56
+   },
+   "plain": null,
+   "disasm": null
+  },
+  {
+   "spec": "adler32",
+   "trial": 1,
+   "first": {
+    "ok": true,
+    "n": 405,
+    "bad": 0,
+    "first": "",
+    "size": 68
+   },
+   "plain": null,
+   "disasm": null
+  },
+  {
+   "spec": "adler32",
+   "trial": 2,
+   "first": {
+    "ok": true,
+    "n": 405,
+    "bad": 0,
+    "first": "",
+    "size": 68
+   },
+   "plain": null,
+   "disasm": null
+  },
+  {
+   "spec": "adler32",
+   "trial": 3,
+   "first": {
+    "ok": true,
+    "n": 405,
+    "bad": 0,
+    "first": "",
+    "size": 60
+   },
+   "plain": null,
+   "disasm": null
+  },
+  {
+   "spec": "balanced_brackets",
+   "trial": 1,
+   "first": {
+    "ok": true,
+    "n": 720,
+    "bad": 0,
+    "first": "",
+    "size": 116
+   },
+   "plain": null,
+   "disasm": null
+  },
+  {
+   "spec": "balanced_brackets",
+   "trial": 2,
+   "first": {
+    "ok": true,
+    "n": 720,
+    "bad": 0,
+    "first": "",
+    "size": 100
+   },
+   "plain": null,
+   "disasm": null
+  },
+  {
+   "spec": "balanced_brackets",
+   "trial": 3,
+   "first": {
+    "ok": true,
+    "n": 720,
+    "bad": 0,
+    "first": "",
+    "size": 108
+   },
+   "plain": null,
+   "disasm": null
+  },
+  {
+   "spec": "dedupe_sorted",
+   "trial": 1,
+   "first": {
+    "ok": true,
+    "n": 507,
+    "bad": 0,
+    "first": "",
+    "size": 72
+   },
+   "plain": null,
+   "disasm": null
+  },
+  {
+   "spec": "dedupe_sorted",
+   "trial": 2,
+   "first": {
+    "ok": true,
+    "n": 507,
+    "bad": 0,
+    "first": "",
+    "size": 68
+   },
+   "plain": null,
+   "disasm": null
+  },
+  {
+   "spec": "dedupe_sorted",
+   "trial": 3,
+   "first": {
+    "ok": true,
+    "n": 507,
+    "bad": 0,
+    "first": "",
+    "size": 72
+   },
+   "plain": null,
+   "disasm": null
+  },
+  {
+   "spec": "rpn_eval",
+   "trial": 1,
+   "first": {
+    "ok": true,
+    "n": 472,
+    "bad": 0,
+    "first": "",
+    "size": 164
+   },
+   "plain": null,
+   "disasm": null
+  },
+  {
+   "spec": "rpn_eval",
+   "trial": 2,
+   "first": {
+    "ok": true,
+    "n": 472,
+    "bad": 0,
+    "first": "",
+    "size": 160
+   },
+   "plain": null,
+   "disasm": null
+  },
+  {
+   "spec": "rpn_eval",
+   "trial": 3,
+   "first": {
+    "ok": false,
+    "n": 472,
+    "bad": 1,
+    "first": "case=([49, 49, 49, 49, 49, 49, '...'],) want=9223372036854775808 got=None after=None err=Invalid memory write (UC_ERR_WRITE_UNMAPPED)",
+    "size": 160
+   },
+   "plain": {
+    "fixed": true,
+    "rounds_used": 1,
+    "history": [
+     {
+      "round": 1,
+      "ok": true,
+      "bad": 0,
+      "n": 472
+     }
+    ]
+   },
+   "disasm": {
+    "fixed": true,
+    "rounds_used": 1,
+    "history": [
+     {
+      "round": 1,
+      "ok": true,
+      "bad": 0,
+      "n": 472
+     }
+    ]
+   }
+  },
+  {
+   "spec": "heap_sort",
+   "trial": 1,
+   "first": {
+    "ok": true,
+    "n": 509,
+    "bad": 0,
+    "first": "",
+    "size": 148
+   },
+   "plain": null,
+   "disasm": null
+  },
+  {
+   "spec": "heap_sort",
+   "trial": 2,
+   "first": {
+    "ok": true,
+    "n": 509,
+    "bad": 0,
+    "first": "",
+    "size": 140
+   },
+   "plain": null,
+   "disasm": null
+  },
+  {
+   "spec": "heap_sort",
+   "trial": 3,
+   "first": {
+    "ok": true,
+    "n": 509,
+    "bad": 0,
+    "first": "",
+    "size": 176
+   },
+   "plain": null,
+   "disasm": null
+  },
+  {
+   "spec": "edit_distance",
+   "trial": 1,
+   "first": {
+    "ok": true,
+    "n": 313,
+    "bad": 0,
+    "first": "",
+    "size": 148
+   },
+   "plain": null,
+   "disasm": null
+  },
+  {
+   "spec": "edit_distance",
+   "trial": 2,
+   "first": {
+    "ok": true,
+    "n": 313,
+    "bad": 0,
+    "first": "",
+    "size": 152
+   },
+   "plain": null,
+   "disasm": null
+  },
+  {
+   "spec": "edit_distance",
+   "trial": 3,
+   "first": {
+    "ok": true,
+    "n": 313,
+    "bad": 0,
+    "first": "",
+    "size": 144
+   },
+   "plain": null,
+   "disasm": null
+  },
+  {
+   "spec": "count_distinct",
+   "trial": 1,
+   "first": {
+    "ok": true,
+    "n": 310,
+    "bad": 0,
+    "first": "",
+    "size": 72
+   },
+   "plain": null,
+   "disasm": null
+  },
+  {
+   "spec": "count_distinct",
+   "trial": 2,
+   "first": {
+    "ok": true,
+    "n": 310,
+    "bad": 0,
+    "first": "",
+    "size": 72
+   },
+   "plain": null,
+   "disasm": null
+  },
+  {
+   "spec": "count_distinct",
+   "trial": 3,
+   "first": {
+    "ok": true,
+    "n": 310,
+    "bad": 0,
+    "first": "",
+    "size": 72
+   },
+   "plain": null,
+   "disasm": null
+  },
+  {
+   "spec": "crc32",
+   "trial": 1,
+   "first": {
+    "ok": true,
+    "n": 405,
+    "bad": 0,
+    "first": "",
+    "size": 72
+   },
+   "plain": null,
+   "disasm": null
+  },
+  {
+   "spec": "crc32",
+   "trial": 2,
+   "first": {
+    "ok": true,
+    "n": 405,
+    "bad": 0,
+    "first": "",
+    "size": 68
+   },
+   "plain": null,
+   "disasm": null
+  },
+  {
+   "spec": "crc32",
+   "trial": 3,
+   "first": {
+    "ok": true,
+    "n": 405,
+    "bad": 0,
+    "first": "",
+    "size": 72
+   },
+   "plain": null,
+   "disasm": null
+  }
+ ],
+ "seconds": 176
+}

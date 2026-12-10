@@ -100,6 +100,27 @@ The one rejected binary (`adler32` run 3) went through a repair round. The origi
 
 With one repair round, benchmark 2 moves from 14 of 15 to 15 of 15. This is one failure and one repair, so it shows the loop works. It does not show how often it works.
 
+## Automated loop (`loop.py`), no tools at all
+
+The earlier runs used agents that could call Python as a calculator, and I fed repairs back by hand. `loop.py` removes both. It calls `claude -p --tools ""`, so the model has no shell, no files, no assembler and no calculator. It must produce the bytes from the prompt alone. The script then runs the checker and, on a rejection, feeds the result back and asks again, up to 3 rounds.
+
+```
+.venv/bin/python loop.py rpn_eval heap_sort --trials 3 --rounds 3
+```
+
+Each failure is repaired two ways, so the two feedback styles are compared on the *same* failing binary: `plain` (verdict, failing count, first failing case) and `disasm` (the same, plus a disassembly of the model's own bytes, i.e. what the CPU actually decodes).
+
+Run: the 10 specs from benchmarks 2 and 3, 3 trials each, model `sonnet`, 30 first attempts. The whole run took about 3 minutes.
+
+| | Result |
+|---|---|
+| First attempt, no tools | **29 / 30 accepted** |
+| The one failure (`rpn_eval`, trial 3) | fixed in 1 round with `plain` feedback and in 1 round with `disasm` feedback |
+
+So 30 of 30 pass after at most one repair round, with no human in the loop. Results are in `runs/auto/results.json`.
+
+What this does not settle: with a single failure there is nothing to compare between `plain` and `disasm`. The tool-less model also made fewer mistakes here than the earlier tool-assisted agents (29 of 30 versus 12 of 15 on the same hard specs). That may be noise at this sample size, or the earlier agents may have been hurt by hand-assembling words with a calculator. A bigger run on harder specs is needed to say.
+
 ## Totals
 
 | Benchmark | First attempt | After one repair round |
