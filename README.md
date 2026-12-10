@@ -51,6 +51,26 @@ Ten classic problems. For each, a fresh model agent got only the English spec an
 
 Each result is checked on 8 to 3,600 cases per spec. That includes edge values, empty arrays and the full domain for `n_queens`. The checker also requires the code to return, preserve `x19`-`x28` and `sp`, and stay inside the memory it was given. C reference solutions in `gold/` pass the same checks, so the specs themselves are sound. Deliberately broken binaries are rejected (wrong arithmetic, over-reads, writes, clobbered registers).
 
+## Benchmark 2: less familiar specs, three runs each
+
+Five problems that are not textbook staples, with byte strings, 64-bit constants, a hand-built stack and in-place edits with a return value. Each spec ran three times with fresh agents under the same rules as above (`runs/multi/`).
+
+```
+.venv/bin/python incant.py specs/adler32.py --out runs/multi --suffix _r3
+```
+
+| Spec | What makes it harder | Run 1 | Run 2 | Run 3 |
+|---|---|---|---|---|
+| `parse_decimal` | overflow detection on 64-bit values, non-digit rejection | ACCEPT | ACCEPT | ACCEPT |
+| `fnv1a64` | building 64-bit constants with `movz`/`movk` | ACCEPT | ACCEPT | ACCEPT |
+| `adler32` | modular arithmetic, packing two 16-bit halves | ACCEPT | ACCEPT | **REJECT** |
+| `balanced_brackets` | a stack of up to 1000 bytes on the machine stack | ACCEPT | ACCEPT | ACCEPT |
+| `dedupe_sorted` | in-place compaction plus a correct return value | ACCEPT | ACCEPT | ACCEPT |
+
+**14 of 15 passed.** Together with the first benchmark, that is 24 of 25 first attempts.
+
+The one failure (`adler32` run 3) is a single wrong register in one instruction word: it encoded `sub x5, x1, x5` where it meant `sub x1, x1, x5`. The checker caught it on the first test case (a read from an unmapped address). The agent had noticed the slip after writing the file and reported it, but it never rewrote the file, and the one-shot rules say we score the file as written.
+
 ## Proofs (`prove.py`)
 
 Tests only sample the inputs. `prove.py` asks Z3 whether *any* 64-bit input can make the machine code break its formal spec. It runs the bytes symbolically, forks at branches, and unrolls each loop up to a bound.
@@ -70,14 +90,14 @@ These cover the agents' own bytes in `runs/oneshot/`. Only a small instruction s
 ## What this does not show yet
 
 - These are textbook problems that models have seen many times, at small sizes. 10 of 10 does not mean 10 of 10 on novel or large programs. Harder, less familiar specs are the next test.
-- One run per spec. Pass rate over many samples is not measured.
+- Three runs per harder spec is still a small sample. 24 of 25 is a rough rate, not a precise one.
 - Testing is not proof. Thousands of passing cases make a bug unlikely, not impossible. `prove.py` covers the simplest programs only.
 - The agents were told not to use tools and made only one tool call each, but that is not enforced by anything except their instructions.
 - Only pure functions on ARM64 (Apple Silicon). No whole apps, no x86, no operating system calls.
 
 ## Roadmap
 
-1. Harder, less familiar specs (string parsing, hash functions, custom data structures) and larger inputs.
-2. Repeat each spec many times and record the pass rate, not one run.
+1. Even harder specs (multi-function programs, larger state, unusual calling conventions) and larger inputs.
+2. More runs per spec for a tighter pass rate.
 3. Equivalence proofs for small functions.
 4. Cache accepted binaries by spec hash, so a repeat request returns the same verified binary.
