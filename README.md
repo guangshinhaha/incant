@@ -51,11 +51,27 @@ Ten classic problems. For each, a fresh model agent got only the English spec an
 
 Each result is checked on 8 to 3,600 cases per spec. That includes edge values, empty arrays and the full domain for `n_queens`. The checker also requires the code to return, preserve `x19`-`x28` and `sp`, and stay inside the memory it was given. C reference solutions in `gold/` pass the same checks, so the specs themselves are sound. Deliberately broken binaries are rejected (wrong arithmetic, over-reads, writes, clobbered registers).
 
+## Proofs (`prove.py`)
+
+Tests only sample the inputs. `prove.py` asks Z3 whether *any* 64-bit input can make the machine code break its formal spec. It runs the bytes symbolically, forks at branches, and unrolls each loop up to a bound.
+
+```
+.venv/bin/python prove.py popcount
+```
+
+| Program | Result | Notes |
+|---|---|---|
+| `add` | PROVED for all 2^128 inputs | instant |
+| `popcount` | PROVED for all 2^64 inputs | about 3 min. The loop runs at most 64 times, and the solver showed longer paths are unreachable |
+| `gcd` | INCOMPLETE | the solver could not show that Euclid's loop ends within the bound. Needs a smarter loop invariant or a termination argument |
+
+These cover the agents' own bytes in `runs/oneshot/`. Only a small instruction subset and no memory access are supported so far, so arrays, sorting and n-queens are not covered.
+
 ## What this does not show yet
 
 - These are textbook problems that models have seen many times, at small sizes. 10 of 10 does not mean 10 of 10 on novel or large programs. Harder, less familiar specs are the next test.
 - One run per spec. Pass rate over many samples is not measured.
-- Testing is not proof. Thousands of passing cases make a bug unlikely, not impossible. A later step is proving equivalence with an SMT solver for small functions.
+- Testing is not proof. Thousands of passing cases make a bug unlikely, not impossible. `prove.py` covers the simplest programs only.
 - The agents were told not to use tools and made only one tool call each, but that is not enforced by anything except their instructions.
 - Only pure functions on ARM64 (Apple Silicon). No whole apps, no x86, no operating system calls.
 
