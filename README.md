@@ -71,6 +71,12 @@ Five problems that are not textbook staples, with byte strings, 64-bit constants
 
 The one failure (`adler32` run 3) is a single wrong register in one instruction word: it encoded `sub x5, x1, x5` where it meant `sub x1, x1, x5`. The checker caught it on the first test case (a read from an unmapped address). The agent had noticed the slip after writing the file and reported it, but it never rewrote the file, and the one-shot rules say we score the file as written.
 
+### Repair loop
+
+The one rejected binary (`adler32` run 3) went through a repair round. The original agent was resumed and told only the checker's verdict: 403 of 405 cases failed, with the first failing input and the error (a read from an unmapped address). It was not told the cause or the right answer. It wrote a corrected file, `runs/multi/adler32_r3_fix1.hex`, which the checker **accepts on all 405 cases**. The fix was the single word `cb050021` (`sub x1, x1, x5`).
+
+With one repair round, the rate for this benchmark moves from 24 of 25 to 25 of 25. This is one failure and one repair, so it shows the loop works. It does not show how often it works.
+
 ## Proofs (`prove.py`)
 
 Tests only sample the inputs. `prove.py` asks Z3 whether *any* 64-bit input can make the machine code break its formal spec. It runs the bytes symbolically, forks at branches, and unrolls each loop up to a bound.
