@@ -41,12 +41,13 @@ def run(code, spec, case):
         args = list(case)
     else:
         xs, extra = case[0], list(case[1:])
-        data = b"".join(v.to_bytes(8, "little") for v in xs)
+        el = getattr(spec, "ELEM", 8)
+        data = b"".join(v.to_bytes(el, "little") for v in xs)
         mu.mem_map(ARR, ARR_SIZE)
         mu.mem_write(ARR, bytes([CANARY]) * ARR_SIZE)
         start = ARR + ARR_SIZE - len(data)
         mu.mem_write(start, data)
-        if spec.KIND == "array":
+        if spec.KIND in ("array",):
             mu.mem_protect(ARR, ARR_SIZE, UC_PROT_READ)
         args = [start, len(xs)] + extra
     for r, v in zip(ARGREGS, args): mu.reg_write(r, v)
@@ -63,12 +64,12 @@ def run(code, spec, case):
     if mu.reg_read(UC_ARM64_REG_SP) != sp0:
         return None, None, "stack pointer not restored"
     after = None
-    if spec.KIND == "array_inplace":
+    if spec.KIND.startswith("array_inplace"):
         mem = bytes(mu.mem_read(ARR, ARR_SIZE))
         if mem[: ARR_SIZE - len(data)] != bytes([CANARY]) * (ARR_SIZE - len(data)):
             return None, None, "wrote outside the array"
         tail = mem[ARR_SIZE - len(data):]
-        after = [int.from_bytes(tail[i:i + 8], "little") for i in range(0, len(tail), 8)]
+        after = [int.from_bytes(tail[i:i + el], "little") for i in range(0, len(tail), el)]
     return mu.reg_read(UC_ARM64_REG_X0), after, None
 
 def load_spec(path):
@@ -76,9 +77,9 @@ def load_spec(path):
     m = importlib.util.module_from_spec(s); s.loader.exec_module(m); m.NAME = pathlib.Path(path).stem
     return m
 
-def check(path, outdir, verbose=True):
+def check(path, outdir, verbose=True, suffix=""):
     spec = load_spec(path)
-    f = pathlib.Path(outdir) / f"{spec.NAME}.hex"
+    f = pathlib.Path(outdir) / f"{spec.NAME}{suffix}.hex"
     if not f.exists(): return spec, None
     code = bytes.fromhex(f.read_text().replace(" ", "").replace("\n", ""))
     if verbose:
@@ -90,24 +91,27 @@ def check(path, outdir, verbose=True):
     for c in cases:
         want = spec.reference(*c)
         got, after, err = run(code, spec, c)
-        ok = (err is None) and ((after == want) if spec.KIND == "array_inplace" else (got == want))
+        if err is not None: ok = False
+        elif spec.KIND == "array_inplace": ok = after == want
+        elif spec.KIND == "array_inplace_len": ok = got == want[0] and after[:want[0]] == want[1]
+        else: ok = got == want
         if not ok:
             bad += 1
             if len(shown) < 3:
                 short = tuple((x[:6] + ["..."]) if isinstance(x, list) and len(x) > 6 else x for x in c)
-                shown.append(f"case={short} want={want if spec.KIND != 'array_inplace' else '(sorted)'} got={got if spec.KIND != 'array_inplace' else after if after is None or len(after)<7 else after[:6]+['...']} err={err}")
+                shown.append(f"case={short} want={str(want)[:60]} got={got} after={str(after)[:60]} err={err}")
     return spec, (len(cases), bad, len(code), shown)
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("spec", nargs="?"); ap.add_argument("--all", action="store_true")
-    ap.add_argument("--out", default="out")
+    ap.add_argument("--out", default="out"); ap.add_argument("--suffix", default="")
     a = ap.parse_args()
     here = pathlib.Path(__file__).parent
     paths = sorted((here / "specs").glob("*.py")) if a.all else [a.spec]
     fails = 0
     for p in paths:
-        spec, r = check(p, a.out, verbose=not a.all)
+        spec, r = check(p, a.out, verbose=not a.all, suffix=a.suffix)
         if r is None:
             print(f"{spec.NAME:16} NO SUBMISSION"); fails += 1; continue
         n, bad, size, shown = r
